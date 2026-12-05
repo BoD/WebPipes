@@ -50,7 +50,8 @@ dependencies {
   implementation(libs.jackson.annotations)
 
   // OpenTelemetry
-  implementation(libs.opentelemetry.kotlin.core)
+  implementation(platform(libs.opentelemetry.kotlin.bom))
+  implementation(libs.opentelemetry.kotlin.implementation)
   implementation(libs.opentelemetry.kotlin.compat)
   implementation(libs.opentelemetry.java.api)
 }

@@ -30,6 +30,7 @@ package org.jraf.webpipes.engine.util
 import io.opentelemetry.kotlin.ExperimentalApi
 import io.opentelemetry.kotlin.NoopOpenTelemetry
 import io.opentelemetry.kotlin.OpenTelemetry
+import io.opentelemetry.kotlin.context.currentContext
 import io.opentelemetry.kotlin.tracing.SpanCreationAction
 import io.opentelemetry.kotlin.tracing.StatusData
 import io.opentelemetry.kotlin.tracing.Tracer
@@ -49,7 +50,7 @@ inline fun <T> Tracer.withSpan(
   block: () -> T,
 ): T {
   val span = startSpan(name, action = configureSpan)
-  val scope = globalOpenTelemetry.context.implicit().storeSpan(span).attach()
+  val scope = currentContext().storeSpan(span).attach()
 
   var throwable: Throwable? = null
   try {

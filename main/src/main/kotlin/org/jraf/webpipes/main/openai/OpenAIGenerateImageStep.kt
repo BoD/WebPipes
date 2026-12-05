@@ -66,6 +66,7 @@ class OpenAIGenerateImageStep : Step {
 
   override suspend fun execute(context: JsonObject): JsonObject {
     val openAiApiKey: String = context.string("openAiApiKey")
+    val wotd: String = context.string("word")
 
     val repoDir = File("/tmp/ai-picture-of-the-day")
     val sshSessionFactory = getSshSessionFactory()
@@ -90,7 +91,7 @@ class OpenAIGenerateImageStep : Step {
         val openAIClient = OpenAIOkHttpClient.builder()
           .apiKey(openAiApiKey)
           .build()
-        newPrompt = generatePrompt(openAIClient = openAIClient, previousPrompts = previousPrompts)
+        newPrompt = generatePrompt(openAIClient = openAIClient, previousPrompts = previousPrompts, wotd = wotd)
 
         // Do this in the background because it can take ~30s
         coroutineScope.launch {
@@ -132,7 +133,7 @@ class OpenAIGenerateImageStep : Step {
     return context + ("text" to resultJson.toString())
   }
 
-  private fun generatePrompt(openAIClient: OpenAIClient, previousPrompts: List<String>): String {
+  private fun generatePrompt(openAIClient: OpenAIClient, previousPrompts: List<String>, wotd: String): String {
     logger.debug("Generating prompt")
     val previousPromptsStr = (previousPrompts.takeIf { it.isNotEmpty() }?.let {
       "Here are the last few prompts that were used the previous days - make your prompts different this time so each day is different and original.\n" + it.mapIndexed { index, prompt ->
@@ -144,7 +145,9 @@ class OpenAIGenerateImageStep : Step {
       |Create 4 prompts that will be fed to an image generation tool (I'll pick one of them randomly).
       |It's for a random "picture of the day", which can be anything, but should be at least either interesting, beautiful, surprising, absurd, or otherwise worthwhile to look at.
       |It could be about nature, technology, animals, an object, a symbol, an abstract or geometric shape, a photo or drawing or painting, colorful or monochrome...
-      |You can (but don't have to!) incorporate a theme based on time of year (today is ${LocalDate.now()}).
+      |You can incorporate a theme based on time of year (today is ${LocalDate.now()}).
+      |You can incorporate a theme based on the word of the day: "$wotd".
+      |Avoid showing text on the image.
       |Surprise me!
       |The picture will be displayed on an 8in e-paper screen, please include in the prompts that the image should be optimized for that (e.g. not too much details, good contrast, etc.).
       |Do not output anything other than the prompts. Do not specify the resolution or aspect ratio.

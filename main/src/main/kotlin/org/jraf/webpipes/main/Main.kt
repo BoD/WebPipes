@@ -30,6 +30,9 @@ package org.jraf.webpipes.main
 import io.opentelemetry.api.GlobalOpenTelemetry
 import io.opentelemetry.kotlin.ExperimentalApi
 import io.opentelemetry.kotlin.toOtelKotlinApi
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 import org.jraf.webpipes.engine.execute.LocalStepExecutor
 import org.jraf.webpipes.engine.recipe.RecipeExecutor
 import org.jraf.webpipes.engine.util.classLogger
@@ -41,6 +44,7 @@ class Main {
   init {
     setGlobalOpenTelemetry(GlobalOpenTelemetry.getOrNoop().toOtelKotlinApi())
   }
+
   private val logger = classLogger()
   private val recipeExecutor = RecipeExecutor()
 
@@ -49,12 +53,22 @@ class Main {
     Server(
       recipeExecutor = { requestParams ->
         runCatching { executeRecipe(requestParams) }
-          .onFailure { logger.warn("Recipe execution failed", it) }
+          .onFailure {
+            if (it is CancellationException) {
+              currentCoroutineContext().ensureActive()
+            }
+            logger.warn("Recipe execution failed", it)
+          }
           .getOrNull()
       },
       stepExecutor = { path, context ->
         runCatching { LocalStepExecutor(path).execute(context) }
-          .onFailure { logger.warn("Step execution failed", it) }
+          .onFailure {
+            if (it is CancellationException) {
+              currentCoroutineContext().ensureActive()
+            }
+            logger.warn("Step execution failed", it)
+          }
           .getOrNull()
       },
     ).start()

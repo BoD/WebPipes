@@ -3,14 +3,41 @@
   "resultContentType": "application/json",
   "steps": [
     {
+      "id": "getWotd",
+      "type": "local:org.jraf.webpipes.engine.step.net.UrlTextStep",
+      "configuration": {
+        "url": "http://server.jraf.org:8088/recipe/http%3A%2F%2Fserver.jraf.org%3A8088%2Fstatic%2Fwotd-wiktionary.json"
+      }
+    },
+    {
+      "id": "wotdToJson",
+      "type": "local:org.jraf.webpipes.engine.step.json.TextToJsonStep"
+    },
+    {
+      "id": "wotdToJsonToContext",
+      "type": "local:org.jraf.webpipes.engine.step.json.JsonToContextStep"
+    },
+    {
       "id": "generateImage",
       "type": "local:org.jraf.webpipes.main.openai.OpenAIGenerateImageStep"
+    },
+    {
+      "id": "cachedChain",
+      "type": "local:org.jraf.webpipes.engine.execute.StepChainExecutor",
+      "configuration": {
+        "chain": [
+          "getWotd",
+          "wotdToJson",
+          "wotdToJsonToContext",
+          "generateImage"
+        ]
+      }
     },
     {
       "id": "cache",
       "type": "local:org.jraf.webpipes.engine.step.core.CacheStep",
       "configuration": {
-        "cachedStepId": "generateImage",
+        "cachedStepId": "cachedChain",
         "maxAge": 3600
       }
     }

@@ -1,22 +1,22 @@
 [versions]
-kotlin = "2.4.21"
+kotlin = "2.5.0"
 kotlinx-coroutines = "1.11.0"
-kotlinx-serialization = "1.12.0"
+kotlinx-serialization = "1.13.0"
 okhttp = "5.5.1"
-ktor = "3.6.1"
+ktor = "3.6.2"
 dockerJavaApplication = "10.0.0"
 slf4j = "2.0.20"
-logback = "1.6.6"
+logback = "1.6.8"
 dropbox-core-sdk = "8.0.2"
 rome = "2.1.0"
 xsoup = "0.3.7"
-openai = "4.95.0"
+openai = "4.117.0"
 # Not sure why, authent is not working with more recent versions
 jgit = "6.10.1.202505221210-r"
-playwright = "1.64.0"
-jackson-annotations = "2.22"
-opentelemetry-kotlin = "0.9.0"
-opentelemetry-java = "1.67.0"
+playwright = "1.65.2"
+jackson-annotations = "2.23"
+opentelemetry-kotlin = "0.11.0"
+opentelemetry-java = "1.68.0"
 
 [plugins]
 kotlin-jvm = { id = "org.jetbrains.kotlin.jvm", version.ref = "kotlin" }
@@ -43,8 +43,9 @@ jgit = { group = "org.eclipse.jgit", name = "org.eclipse.jgit", version.ref = "j
 jgit-ssh = { group = "org.eclipse.jgit", name = "org.eclipse.jgit.ssh.apache", version.ref = "jgit" }
 playwright = { group = "com.microsoft.playwright", name = "playwright", version.ref = "playwright" }
 jackson-annotations = { group = "com.fasterxml.jackson.core", name = "jackson-annotations", version.ref = "jackson-annotations" }
-opentelemetry-kotlin-core = { group = "io.opentelemetry.kotlin", name = "core", version.ref = "opentelemetry-kotlin" }
-opentelemetry-kotlin-compat = { group = "io.opentelemetry.kotlin", name = "compat", version.ref = "opentelemetry-kotlin" }
-opentelemetry-kotlin-api = { group = "io.opentelemetry.kotlin", name = "api", version.ref = "opentelemetry-kotlin" }
-opentelemetry-kotlin-noop = { group = "io.opentelemetry.kotlin", name = "noop", version.ref = "opentelemetry-kotlin" }
+opentelemetry-kotlin-bom = { group = "io.opentelemetry.kotlin", name = "bom", version.ref = "opentelemetry-kotlin" }
+opentelemetry-kotlin-implementation = { group = "io.opentelemetry.kotlin", name = "implementation" }
+opentelemetry-kotlin-compat = { group = "io.opentelemetry.kotlin", name = "compat" }
+opentelemetry-kotlin-api = { group = "io.opentelemetry.kotlin", name = "api" }
+opentelemetry-kotlin-noop = { group = "io.opentelemetry.kotlin", name = "noop" }
 opentelemetry-java-api = { group = "io.opentelemetry", name = "opentelemetry-api", version.ref = "opentelemetry-java" }

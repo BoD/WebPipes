@@ -23,6 +23,7 @@ dependencies {
   implementation(libs.playwright)
 
   // OpenTelemetry
+  implementation(platform(libs.opentelemetry.kotlin.bom))
   implementation(libs.opentelemetry.kotlin.api)
   implementation(libs.opentelemetry.kotlin.noop)
 
