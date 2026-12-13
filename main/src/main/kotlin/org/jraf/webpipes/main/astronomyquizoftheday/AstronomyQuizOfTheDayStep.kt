@@ -28,11 +28,15 @@ package org.jraf.webpipes.main.astronomyquizoftheday
 import com.openai.client.okhttp.OpenAIOkHttpClient
 import com.openai.models.ChatModel
 import com.openai.models.responses.ResponseCreateParams
+import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.put
 import org.jraf.webpipes.api.Step
 import org.jraf.webpipes.engine.util.classLogger
+import org.jraf.webpipes.engine.util.jsonArray
 import org.jraf.webpipes.engine.util.plus
 import org.jraf.webpipes.engine.util.string
 import java.time.LocalDate
@@ -42,24 +46,38 @@ class AstronomyQuizOfTheDayStep : Step {
 
   override suspend fun execute(context: JsonObject): JsonObject {
     val openAiApiKey: String = context.string("openAiApiKey")
-    val quiz = generateQuiz(openAiApiKey = openAiApiKey)
-    return context + ("text" to buildJsonObject {
+    val previousQuestions = context.jsonArray("previousQuestions", JsonArray(emptyList())).map { it.jsonPrimitive.content }
+    val quiz = generateQuiz(openAiApiKey = openAiApiKey, previousQuestions = previousQuestions)
+    val resultJson = buildJsonObject {
       put("question", quiz.question)
       put("answer", quiz.answer)
-    }.toString())
+    }
+    return context +
+      ("text" to resultJson.toString()) +
+      // Save the new question to the context
+      ("previousQuestions" to JsonArray((previousQuestions + quiz.question).takeLast(20).map { JsonPrimitive(it) }))
   }
 
-  private fun generateQuiz(openAiApiKey: String): AstronomyQuizOfTheDay {
+  private fun generateQuiz(openAiApiKey: String, previousQuestions: List<String>): AstronomyQuizOfTheDay {
     logger.debug("Generating quiz")
 
     val openAIClient = OpenAIOkHttpClient.builder()
       .apiKey(openAiApiKey)
       .build()
 
+    val previousQuestionsStr = if (previousQuestions.isEmpty()) {
+      ""
+    } else {
+      "\n\nHere are the last few questions that were asked the previous days - make your question different this time, about another topic, so each day is different and original.\n" +
+        previousQuestions.joinToString("\n") { "- $it" }
+    }
+    val createQuizPrompt = "Today is ${LocalDate.now()}, create an Astronomy question of the day.$previousQuestionsStr"
+    logger.debug("createQuizPrompt: `$createQuizPrompt`")
+
     val createQuizResponseCreateParams = ResponseCreateParams.builder()
       .model(ChatModel.GPT_5_6_LUNA)
       .text(AstronomyQuizOfTheDay::class.java)
-      .input("Today is ${LocalDate.now()}, create an Astronomy question of the day")
+      .input(createQuizPrompt)
       .build()
     val createQuizResponse = openAIClient.responses().create(createQuizResponseCreateParams)
     val quiz = createQuizResponse.output()
