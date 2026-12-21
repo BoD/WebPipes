@@ -63,9 +63,12 @@ class RecipeExecutor {
         setStringAttribute("recipeId", recipeId)
       },
     ) {
-      var context = recipeContexts.getOrPut(recipeId) {
-        downloadRecipe(recipeId)
-      }
+      val environmentVariables = JsonObject(System.getenv().mapValues { JsonPrimitive(it.value) })
+      var context = JsonObject(emptyMap()) +
+        ("environmentVariables" to environmentVariables) +
+        recipeContexts.getOrPut(recipeId) {
+          downloadRecipe(recipeId)
+        }
       recipeContexts[recipeId] = StepExecutor()
         .execute(
           context +
