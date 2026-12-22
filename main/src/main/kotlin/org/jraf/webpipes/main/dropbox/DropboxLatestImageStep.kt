@@ -32,15 +32,17 @@ import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 import org.jraf.webpipes.api.Step
+import org.jraf.webpipes.engine.recipe.RecipeExecutor
+import org.jraf.webpipes.engine.util.jsonObject
 import org.jraf.webpipes.engine.util.plus
 import org.jraf.webpipes.engine.util.string
 import java.util.Date
 
 class DropboxLatestImageStep : Step {
   override suspend fun execute(context: JsonObject): JsonObject {
-    val appKey: String = context.string("appKey")
-    val appSecret: String = context.string("appSecret")
-    val refreshToken: String = context.string("refreshToken")
+    val appKey: String = context.jsonObject(RecipeExecutor.KEY_ENVIRONMENT_VARIABLES).string("dropboxAppKey")
+    val appSecret: String = context.jsonObject(RecipeExecutor.KEY_ENVIRONMENT_VARIABLES).string("dropboxAppSecret")
+    val refreshToken: String = context.jsonObject(RecipeExecutor.KEY_ENVIRONMENT_VARIABLES).string("dropboxRefreshToken")
     val folder: String = context.string("folder")
     val url = getDropboxLatestImageUrl(
       appKey = appKey,

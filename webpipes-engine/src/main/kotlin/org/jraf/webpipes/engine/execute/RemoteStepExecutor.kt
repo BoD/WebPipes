@@ -34,6 +34,7 @@ import okhttp3.Request
 import okhttp3.RequestBody.Companion.toRequestBody
 import okhttp3.Response
 import org.jraf.webpipes.api.Step
+import org.jraf.webpipes.engine.recipe.RecipeExecutor
 import org.jraf.webpipes.engine.util.classLogger
 import org.jraf.webpipes.engine.util.httpClient
 import kotlin.coroutines.resume
@@ -46,6 +47,8 @@ class RemoteStepExecutor(
 
   override suspend fun execute(context: JsonObject): JsonObject {
     logger.debug("Executing remote step {}", stepUrl)
+    // Do not propagate environment variables to remote steps, as a security measure.
+    val context = JsonObject(context.filterNot { it.key == RecipeExecutor.KEY_ENVIRONMENT_VARIABLES })
     val request = Request.Builder()
       .url(stepUrl)
       .addHeader("Content-Type", "application/json")

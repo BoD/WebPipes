@@ -48,6 +48,7 @@ import org.eclipse.jgit.transport.SshTransport
 import org.eclipse.jgit.transport.sshd.SshdSessionFactoryBuilder
 import org.eclipse.jgit.util.FS
 import org.jraf.webpipes.api.Step
+import org.jraf.webpipes.engine.recipe.RecipeExecutor
 import org.jraf.webpipes.engine.util.classLogger
 import org.jraf.webpipes.engine.util.jsonArray
 import org.jraf.webpipes.engine.util.jsonObject
@@ -66,7 +67,7 @@ class OpenAIGenerateImageStep : Step {
   private val logger = classLogger()
 
   override suspend fun execute(context: JsonObject): JsonObject {
-    val openAiApiKey: String = context.jsonObject("environmentVariables").string("openAiApiKey")
+    val openAiApiKey: String = context.jsonObject(RecipeExecutor.KEY_ENVIRONMENT_VARIABLES).string("openAiApiKey")
     val wotd: String = context.string("word")
 
     val repoDir = File("/tmp/ai-picture-of-the-day")

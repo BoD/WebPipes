@@ -35,6 +35,7 @@ import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.put
 import org.jraf.webpipes.api.Step
+import org.jraf.webpipes.engine.recipe.RecipeExecutor
 import org.jraf.webpipes.engine.util.classLogger
 import org.jraf.webpipes.engine.util.jsonArray
 import org.jraf.webpipes.engine.util.jsonObject
@@ -46,7 +47,7 @@ class AstronomyQuizOfTheDayStep : Step {
   private val logger = classLogger()
 
   override suspend fun execute(context: JsonObject): JsonObject {
-    val openAiApiKey: String = context.jsonObject("environmentVariables").string("openAiApiKey")
+    val openAiApiKey: String = context.jsonObject(RecipeExecutor.KEY_ENVIRONMENT_VARIABLES).string("openAiApiKey")
     val previousQuestions = context.jsonArray("previousQuestions", JsonArray(emptyList())).map { it.jsonPrimitive.content }
     val quiz = generateQuiz(openAiApiKey = openAiApiKey, previousQuestions = previousQuestions)
     val resultJson = buildJsonObject {

@@ -46,6 +46,10 @@ import kotlin.coroutines.resume
 import kotlin.coroutines.resumeWithException
 
 class RecipeExecutor {
+  companion object {
+    const val KEY_ENVIRONMENT_VARIABLES = "environmentVariables"
+  }
+
   private val logger = classLogger()
   private val tracer = classTracer()
 
@@ -65,7 +69,7 @@ class RecipeExecutor {
     ) {
       val environmentVariables = JsonObject(System.getenv().mapValues { JsonPrimitive(it.value) })
       var context = JsonObject(emptyMap()) +
-        ("environmentVariables" to environmentVariables) +
+        (KEY_ENVIRONMENT_VARIABLES to environmentVariables) +
         recipeContexts.getOrPut(recipeId) {
           downloadRecipe(recipeId)
         }
